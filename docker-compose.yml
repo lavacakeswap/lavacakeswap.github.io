@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  hardhat:
+    build:
+      context: ./contracts
+      dockerfile: Dockerfile
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./contracts:/app
+    command: npx hardhat node
+    environment:
+      # These are placeholders for local development, not for deployment
+      PRIVATE_KEY_TESTNET: "0xac0974bec39a17e36ba4a6b4d238ff944bac478cbb67e21db28d6649ad17d7a9"
+      BSCSCAN_API_KEY: "YOUR_BSCSCAN_API_KEY"
+      ETHERSCAN_API_KEY: "YOUR_ETHERSCAN_API_KEY"
+      POLYGONSCAN_API_KEY: "YOUR_POLYGONSCAN_API_KEY"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - hardhat
+    environment:
+      NEXT_PUBLIC_PROJECT_ID: "YOUR_WALLETCONNECT_PROJECT_ID"
+      # Add other environment variables needed for the frontend to connect to the local hardhat node
+      NEXT_PUBLIC_HARDHAT_RPC_URL: "http://hardhat:8545"
+    command: npm run dev
+
